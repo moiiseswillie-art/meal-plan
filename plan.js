@@ -1,10 +1,10 @@
 // Edit this file each week. The app reads everything from here.
 window.PLAN = {
   weekStart: "2026-12-07",
-  headline: "No rice, no potato. Berries, oats, lentils and gentle vegetables.",
+  headline: "No rice, no potato. Berries, eggs, Greek yogurt, lentils and gentle vegetables.",
   days: [
     { meals: [
-      { slot: "Breakfast", food: "3 eggs, sautéed spinach, ½ cup oats cooked in water", carbs: 25 },
+      { slot: "Breakfast", food: "3 eggs, sautéed spinach, 1 tbsp ground flax", carbs: 4 },
       { slot: "Lunch", food: "Chicken thighs, zucchini, cucumber salad", carbs: 10 },
       { slot: "Snack", food: "Greek yogurt, ½ cup frozen blueberries, chia", carbs: 20 },
       { slot: "Dinner", food: "Ground turkey, green beans, carrots", carbs: 20 }
@@ -18,11 +18,11 @@ window.PLAN = {
     { meals: [
       { slot: "Breakfast", food: "3 eggs and a whey shake", carbs: 8 },
       { slot: "Lunch", food: "Sardines or tuna, cucumber, bell pepper, ½ cup boiled and cooled Japanese sweet potato", carbs: 25 },
-      { slot: "Snack", food: "Cottage cheese", carbs: 6 },
+      { slot: "Snack", food: "Greek yogurt with chia", carbs: 8 },
       { slot: "Dinner", food: "Ground beef, zucchini, carrots", carbs: 15 }
     ]},
     { meals: [
-      { slot: "Breakfast", food: "Oats cooked in milk with protein powder and ½ cup raspberries", carbs: 35 },
+      { slot: "Breakfast", food: "Greek yogurt, ½ cup raspberries, chia, scoop of whey", carbs: 15 },
       { slot: "Lunch", food: "Chicken thighs, green beans, ¼ cup lentils", carbs: 20 },
       { slot: "Snack", food: "2 boiled eggs", carbs: 1 },
       { slot: "Dinner", food: "Turkey chili with ¼ cup rinsed canned lentils, bell pepper, tomato", carbs: 25 }
@@ -36,10 +36,10 @@ window.PLAN = {
   ],
   grocery: {
     "Protein": ["Eggs, 2 dozen", "Chicken thighs, about 3 lb", "Ground turkey, 2 lb", "Ground beef, 1 lb", "Canned sardines or tuna, 3 cans", "Whey isolate or pea protein"],
-    "Dairy": ["Plain Greek yogurt, large tub", "Cottage cheese", "Milk"],
+    "Dairy": ["Plain Greek yogurt, large tub", "Milk"],
     "Frozen": ["Spinach", "Green beans", "Blueberries", "Strawberries", "Raspberries"],
     "Produce": ["Zucchini", "Carrots", "Cucumbers", "Bell peppers", "Celery", "Pumpkin or squash", "1 Japanese sweet potato", "Tomatoes"],
-    "Pantry": ["Rolled oats", "Chia seeds", "Ground flax", "Peanut butter", "Canned lentils", "Canned tomatoes", "Olive oil", "Salt and spices"]
+    "Pantry": ["Chia seeds", "Ground flax", "Peanut butter", "Canned lentils", "Canned tomatoes", "Olive oil", "Salt and spices"]
   },
   rules: [
     { food: "White rice", call: "out", why: "Fast digesting, hard to dose, low fiber, more arsenic than other grains." },
@@ -51,7 +51,7 @@ window.PLAN = {
     { food: "Garlic, onion, cauliflower, big bean portions", call: "small", why: "Ferment hard and bloat a sensitive gut." },
     { food: "Spinach, zucchini, carrots, cucumber, green beans, pumpkin, bell pepper", call: "in", why: "Gentle on the gut, low carb, good fiber." },
     { food: "Lentils and chickpeas", call: "small", why: "Fiber and protein, but only ¼ cup. Bigger portions bloat." },
-    { food: "Oats", call: "in", why: "Slow digesting and high fiber." }
+    { food: "Oats and oatmeal", call: "out", why: "About 27 g of carbs per ½ cup dry and they still raise glucose, even steel cut. Cut for your numbers." }
   ],
   sources: [
     { label: "Sweet potato glycemic index by cooking method (USDA ARS)", url: "https://ars.usda.gov/ARSUserFiles/60701000/Sweetpotato%20Publications/s141.pdf" },
