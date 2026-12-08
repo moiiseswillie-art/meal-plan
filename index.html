@@ -73,6 +73,29 @@ ul.list{list-style:none;margin:0;padding:0 8px 8px}
 .src li{padding:6px 0}
 footer{margin-top:40px;color:var(--muted);font-size:.85rem}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer}
+
+.tab{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px}
+.mr{--p:0;width:28px;height:28px;border-radius:50%;background:conic-gradient(var(--leaf) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:0 0 auto}
+.mr i{width:20px;height:20px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 .65rem var(--sans);font-style:normal;color:var(--ink)}
+.tab[aria-selected="true"] .mr i{background:var(--ink);color:var(--paper)}
+.hero{background:var(--ink);color:var(--paper);border-radius:var(--r);padding:16px;margin:14px 0 4px}
+.hero h2{color:var(--paper);font-size:1.15rem;margin:0 0 6px}
+.hero p{margin:0;font-size:.93rem;opacity:.92}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font:600 .8rem var(--sans);padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--paper) 16%,transparent)}
+.meal{grid-template-columns:34px 1fr auto}
+.eat{appearance:none;width:30px;height:30px;border:2px solid var(--muted);border-radius:50%;background:transparent;cursor:pointer;display:grid;place-items:center;margin-top:2px;grid-row:1 / span 3}
+.eat:checked{background:var(--leaf);border-color:var(--leaf)}
+.eat:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.eat:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.meal.eaten{opacity:.62}
+.meal h3,.meal p,.meal .why,.meal .vid{grid-column:2}
+.meal .carb{grid-column:3}
+.meal .why{margin:4px 0 0;font-size:.85rem;color:var(--muted)}
+.vid{display:inline-block;margin-top:6px;font-size:.82rem;font-weight:600;color:var(--berry);text-decoration:none}
+.vid:hover{text-decoration:underline}
+.vids{display:flex;flex-wrap:wrap;gap:8px}
+.vids a{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--berry);text-decoration:none;font-weight:600;font-size:.85rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -83,8 +106,26 @@ footer{margin-top:40px;color:var(--muted);font-size:.85rem}
     <p class="sub" id="sub"></p>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Days"></nav>
+  <div class="hero" id="hero"></div>
 
   <main id="day" aria-live="polite"></main>
+
+  <section>
+    <h2>Watch how to make it</h2>
+    <p class="lead">Recipe and technique videos for this week's food. Links open YouTube.</p>
+    <div class="vids" id="vids"></div>
+  </section>
+
+  <section>
+    <h2>Plants this week</h2>
+    <p class="lead" id="pcount"></p>
+    <p id="plist" class="lead"></p>
+  </section>
+
+  <section>
+    <h2>Habits that move the needle</h2>
+    <div id="habits" class="card"></div>
+  </section>
 
   <section>
     <h2>Grocery list</h2>
@@ -122,28 +163,42 @@ footer{margin-top:40px;color:var(--muted);font-size:.85rem}
   var tabs = $("tabs");
   P.days.forEach(function(_,i){
     var b = document.createElement("button");
-    b.className="tab"; b.type="button"; b.setAttribute("role","tab"); b.textContent="Day "+(i+1);
+    b.className="tab"; b.type="button"; b.setAttribute("role","tab"); var dt=new Date(P.weekStart+"T12:00:00");dt.setDate(dt.getDate()+i);b.innerHTML='<span class="mr"><i></i></span><span>'+dt.toLocaleDateString(undefined,{weekday:"short",day:"numeric"})+'</span>';
     b.onclick=function(){sel=i;store.set("mp_day",i);render()};
     tabs.appendChild(b);
   });
 
+  var eaten = store.get("mp_e_"+P.weekStart, {});
+  function dayStats(i){var m=P.days[i].meals,n=0,pr=0;m.forEach(function(x,j){if(eaten[i+"|"+j]){n++;pr+=x.p}});return {n:n,of:m.length,p:pr}}
+  function paintTabs(){
+    var all=0,tot=0,pw=0;
+    Array.prototype.forEach.call(tabs.children,function(b,i){var s=dayStats(i);all+=s.n;tot+=s.of;pw+=s.p;
+      b.querySelector(".mr").style.setProperty("--p",Math.round(s.n/s.of*100));b.querySelector("i").textContent=s.n===s.of?"\u2713":s.n});
+    var tp=P.proteinTarget[0];
+    $("hero").innerHTML='<h2>What your body is getting this week</h2><p>'+P.weekWhy+'</p><div class="chips"><span class="chip">'+all+' of '+tot+' meals eaten</span><span class="chip">'+pw+' g protein logged this week</span><span class="chip">'+dayStats(sel).p+' g today (goal '+tp+' to '+P.proteinTarget[1]+')</span></div>';
+  }
   function render(){
     Array.prototype.forEach.call(tabs.children,function(b,i){b.setAttribute("aria-selected",i===sel)});
-    var day = P.days[sel], tot = day.meals.reduce(function(a,m){return a+m.carbs},0);
+    var day = P.days[sel], tot = day.meals.reduce(function(a,m){return a+m.carbs},0), prot = day.meals.reduce(function(a,m){return a+m.p},0);
     var seg = day.meals.map(function(m,i){
       return '<div class="seg s'+i+'" style="flex-grow:'+Math.max(m.carbs,4)+'" title="'+m.slot+' '+m.carbs+'g">'+m.slot+' '+m.carbs+'g</div>';
     }).join("");
-    var meals = day.meals.map(function(m){
-      return '<article class="meal"><h3>'+m.slot+'</h3><p>'+m.food+'</p><div class="carb">'+m.carbs+'g<small>carbs</small></div></article>';
+    var meals = day.meals.map(function(m,j){
+      var on=!!eaten[sel+"|"+j];
+      return '<article class="meal'+(on?' eaten':'')+'"><input type="checkbox" class="eat" data-j="'+j+'" aria-label="Ate '+m.slot+'"'+(on?' checked':'')+'><h3>'+m.slot+'</h3><p>'+m.food+'</p><div class="carb">'+m.carbs+'g<small>carbs</small><small>'+m.p+'g protein</small></div>'+
+        (m.why?'<p class="why">'+m.why+'</p>':'')+(m.v?'<a class="vid" href="https://www.youtube.com/watch?v='+m.v+'" target="_blank" rel="noopener">&#9654; Watch how to make it</a>':'')+'</article>';
     }).join("");
     $("day").innerHTML =
-      '<div class="total"><b>'+tot+'g</b><span>rough carbs today</span></div>'+
+      '<div class="total"><b>'+tot+'g</b><span>rough carbs today &middot; about '+prot+'g protein (goal '+P.proteinTarget[0]+' to '+P.proteinTarget[1]+')</span></div>'+
       '<div class="ribbon" aria-hidden="true">'+seg+'</div>'+
       '<p class="ribbon-note">Wider block, bigger carb load. Eat vegetables and protein first, then the carbs.</p>'+
       meals+
-      '<p class="hint">Skipping a meal is fine. Hit your protein at the next one.</p>';
+      '<p class="hint"><b>Today:</b> '+P.dayWhy[sel]+' Skipping a meal is fine. Hit your protein at the next one.</p>';
+    Array.prototype.forEach.call(document.querySelectorAll(".eat"),function(c){c.onchange=function(){eaten[sel+"|"+c.getAttribute("data-j")]=c.checked;store.set("mp_e_"+P.weekStart,eaten);render()}});
+    paintTabs();
   }
   render();
+  $("vids").innerHTML=P.moreVideos.map(function(v){return '<a href="https://www.youtube.com/watch?v='+v[1]+'" target="_blank" rel="noopener">&#9654; '+v[0]+'</a>'}).join("");
 
   // grocery
   var checks = store.get("mp_g_"+P.weekStart, {});
@@ -167,6 +222,12 @@ footer{margin-top:40px;color:var(--muted);font-size:.85rem}
   }
   renderG();
   $("resetG").onclick=function(){checks={};store.set("mp_g_"+P.weekStart,checks);renderG()};
+
+  var seen={}; P.days.forEach(function(d){d.meals.forEach(function(m){(m.plants||[]).forEach(function(x){seen[x]=1})})});
+  var plants=Object.keys(seen).sort();
+  $("pcount").textContent=plants.length+" different plants in this week's plan. Goal: "+P.plantGoal+".";
+  $("plist").textContent=plants.join(", ");
+  $("habits").innerHTML=P.habits.map(function(r){return '<div class="rule"><b>'+r.title+'</b><p>'+r.body+'</p></div>'}).join("");
 
   var label={in:"In",small:"Small only",out:"Out"};
   $("rules").innerHTML = P.rules.map(function(r){
